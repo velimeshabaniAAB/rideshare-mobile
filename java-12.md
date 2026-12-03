@@ -8,21 +8,21 @@ Projekti eshte i njejti nga Java 10 dhe 11. Shoferi (velimeshabaniAAB) ishte ne 
 
 ## Provat që bëra
 ### Rasti 1 · Pranimi i vlefshëm
-- ID e udhëtimit dhe kërkesës, vendet para/pas: Udhetimi 10, kerkesa K1 = XX (nga Neon). Vendet para: 2, pas: 1.
-- Veprimi, përgjigjja reale dhe gjendja e ruajtur: Shoferi thirri prano per K1. Pergjigjja: 200 "Kerkesa u pranua. Vende te lira tani: 1." Ne Neon kerkesa u be pranuar dhe vende = 1.
+- ID e udhëtimit dhe kërkesës, vendet para/pas: Udhetimi 10, kerkesa 3. Vendet para: 2, pas: 1.
+- Veprimi, përgjigjja reale dhe gjendja e ruajtur: Nga Console e shoferit thirra thirr(10, { veprimi: "prano", kerkesaId: 3 }). Pergjigjja: 200 "Kerkesa u pranua. Vende te lira tani: 1." Ne Neon kerkesa u be pranuar dhe vende = 1.
 - Çfarë pa udhëtari pas rileximit: Pa "U pranua · Vendi u konfirmua" dhe 1 vend, pa Refresh manual.
-- Përsëritja me të njëjtën ID dhe numri i vendeve: Thirra perseri prano per K1. Pergjigjja: 409 "Kerkesa eshte pranuar tashme. Vendet nuk ndryshuan." Vendet mbeten 1.
+- Përsëritja me të njëjtën ID dhe numri i vendeve: Thirra perseri te njejten komande me kerkesaId 3. Pergjigjja: 409 "Kerkesa eshte pranuar tashme. Vendet nuk ndryshuan." Vendet mbeten 1.
 
 ### Rasti 2 · Serveri refuzon veprimin e palejuar
-- Si e thirre veprimin nga sesioni i udhëtarit në projektin tënd: Ne dritaren Incognito te udhetarit, ne Console, thirra thirr(10, { veprimi: "prano", kerkesaId: K1 }) per nje kerkese ne pritje.
+- Si e thirre veprimin nga sesioni i udhëtarit në projektin tënd: Ne dritaren Incognito te udhetarit, ne Console, thirra thirr(10, { veprimi: "prano", kerkesaId: 3 }) kur kerkesa 3 ishte ende ne pritje.
 - Kodi/mesazhi real, statusi dhe vendet e pandryshuara: 403 "Vetem shoferi i ketij udhetimi mund t'i pergjigjet kerkeses." Kerkesa mbeti ne pritje dhe vendet mbeten 2.
 - Prova pa sesion dhe me ID të pavlefshme; çfarë ndryshove: Pa sesion (credentials: "omit") mora 401 "Hyr me GitHub...". Me kerkesaId "abc" mora 400 "ID e kerkeses nuk eshte e vlefshme...". Asgje nuk ndryshoi ne Neon. Para Javes 12 ID "abc" jepte gabim databaze dhe udhetari merrte 200; tani validimi dhe pronari kontrollohen ne server para ndryshimit.
 
 ### Rasti 3 · Vendi i fundit, vetëm një fitues
-- Udhëtim i ri me 1 vend dhe dy ID kërkesash në pritje: Udhetimi 12 (Pejë – AAB) me 1 vend. KA = XX (Besa, fiktive) dhe KB = XX (udhetari real), te dyja ne pritje.
-- Si nise dy thirrje pa pritur përfundimin e së parës dhe ku verifikove mbivendosjen: Nga dritarja e shoferit me gara(KA, KB), qe i nis te dyja me Promise.all pa pritur te paren. Ne DevTools → Network te dy kerkesat POST u nisen ne te njejten kohe.
-- Dy përgjigjet reale, kërkesat e pranuara dhe vendet e ruajtura: Njera mori 200 "Kerkesa u pranua. Vende te lira tani: 0.", tjetra 409 "Nuk ka me vende te lira. Kerkesa mbetet ne pritje." Ne Neon: 1 kerkese pranuar, 1 ne pritje, vende = 0.
-- Çfarë panë të dy udhëtarët pas rileximit; prova me rend të kundërt: Udhetari real pa statusin e vet sipas fituesit dhe 0 vende; Besa eshte fiktive dhe statusin e saj e pashe ne Neon. Pastaj e rikthova udhetimin 12 dhe nisa gara(KB, KA): fituesi mund te ndryshoje, por perseri vetem 1 pranim dhe 0 vende.
+- Udhëtim i ri me 1 vend dhe dy ID kërkesash në pritje: Udhetimi 12 (Pejë – AAB) me 1 vend. Kerkesa 2 (Besa, fiktive) dhe kerkesa 4 (udhetari real), te dyja ne pritje.
+- Si nise dy thirrje pa pritur përfundimin e së parës dhe ku verifikove mbivendosjen: Nga Console e shoferit me await gara(2, 4), qe i nis te dyja me Promise.all pa pritur te paren. Ne DevTools → Network te dy kerkesat POST u nisen ne te njejten kohe.
+- Dy përgjigjet reale, kërkesat e pranuara dhe vendet e ruajtura: Kerkesa 2 mori 200 "Kerkesa u pranua. Vende te lira tani: 0.", kerkesa 4 mori 409 "Nuk ka me vende te lira. Kerkesa mbetet ne pritje." Ne Neon: kerkesa 2 pranuar, kerkesa 4 ne pritje, vende = 0. Ne proven e pare te dy thirrjet moren 403, sepse serveri nuk e njohu thirresin si pronar te udhetimit 12; pasi e rregullova, gara dha vetem nje fitues.
+- Çfarë panë të dy udhëtarët pas rileximit; prova me rend të kundërt: Udhetari real pa kerkesen e vet ne pritje dhe 0 vende; Besa eshte fiktive dhe statusin e saj e pashe ne Neon. Pastaj e rikthova udhetimin 12 ne 1 vend dhe nisa await gara(4, 2): kerkesa 4 mori 409 "Nuk ka me vende te lira", kerkesa 2 mori 200. Fitoi perseri kerkesa 2, por numri i pranimeve mbeti 1 dhe vendet 0.
 
 ## Ku gjendet puna
 aplikacioni/src/lib/kerkesat.ts
