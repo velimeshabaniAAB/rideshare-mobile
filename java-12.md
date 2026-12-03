@@ -41,4 +41,4 @@ Mbrojtja e vendit te fundit varet nga komanda atomike ne PostgreSQL; nuk ka ende
 Perdora Claude per kodin e validimit dhe te pranimit atomik. Provat me dy dritare dhe ne Neon i bera vete.
 
 ## Pas dorëzimit të parë
-Do ta plotesoj pas pergjigjes se GitHub.
+Kontrolli automatik dha 2/2 per versionin 9e562ce: raporti java-12.md dhe package.json u gjeten. Nuk kishte gabime per te korrigjuar. Kontrolli nuk e provon sigurine ose garen per vendin e fundit; keto i tregoj ne klase me provat e raportuara: 200 dhe 409 te pranimi, 403, 400 dhe 401 te refuzimet, dhe gara me vetem nje fitues dhe 0 vende.
