@@ -49,14 +49,12 @@ export default function GjendjaLive({ id }: { id: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ veprimi, kerkesaId }),
       });
-      if (!res.ok) throw new Error();
-      const { rezultati } = await res.json();
-      // Suksesi shfaqet vetem pas konfirmimit te serverit.
-      if (rezultati === "pranuar") setMesazhi("Pranimi u ruajt");
-      else if (rezultati === "refuzuar") setMesazhi("Refuzimi u ruajt");
-      else if (rezultati === "derguar") setMesazhi(""); // statusi poshte e tregon vete
-      else if (rezultati === "hyr") setMesazhi("Hyr në llogari për ta bërë këtë veprim.");
-      else setMesazhi("Asgjë nuk ndryshoi: kërkesa ekziston ose nuk ka vende.");
+      const { rezultati, mesazhi } = await res.json();
+      // Suksesi shfaqet vetem pas konfirmimit te serverit; perndryshe mesazhi i serverit.
+      if (res.ok && rezultati === "pranuar") setMesazhi("Pranimi u ruajt");
+      else if (res.ok && rezultati === "refuzuar") setMesazhi("Refuzimi u ruajt");
+      else if (res.ok && rezultati === "derguar") setMesazhi(""); // statusi poshte e tregon vete
+      else setMesazhi(mesazhi ?? "Veprimi nuk u ruajt. Provo përsëri.");
       await lexo();
     } catch {
       setMesazhi("Veprimi nuk u ruajt. Provo përsëri.");
