@@ -5,6 +5,7 @@ import Vendtakimi from "@/components/Vendtakimi";
 import RuajTePreferuar from "@/components/RuajTePreferuar";
 import GjendjaLive from "@/components/GjendjaLive";
 import { eshteRuajtur } from "@/lib/tePreferuarat";
+import { lexoGjendjen } from "@/lib/kerkesat";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,10 @@ export default async function Detajet({
 }: { params: Promise<{ id: string }>; searchParams: Promise<{ gabim?: string }> }) {
   const { id } = await params;
   const { gabim } = await searchParams;
-  let udhetim;
-  let ruajtur = false;
-  try {
-    udhetim = await gjejUdhetimin(id);
-  } catch {
+  // Java 13: tri leximet nisen paralelisht, dhe gjendja e pare vjen bashke me faqen.
+  // Keshtu butonat poshte saj nuk levizin kur komponenti ngarkohet (CLS).
+  const [u, g, r] = await Promise.allSettled([gjejUdhetimin(id), lexoGjendjen(id), eshteRuajtur(id)]);
+  if (u.status === "rejected") {
     return (
       <main>
         <h1>RideShare</h1>
@@ -26,12 +26,10 @@ export default async function Detajet({
       </main>
     );
   }
+  const udhetim = u.value;
   if (!udhetim) notFound();
-  try {
-    ruajtur = await eshteRuajtur(id);
-  } catch {
-    ruajtur = false; // tabela mungon ose databaza vonon: detajet hapen prape
-  }
+  const gjendja = g.status === "fulfilled" ? g.value : null; // perndryshe komponenti e lexon vete
+  const ruajtur = r.status === "fulfilled" ? r.value : false; // tabela mungon: detajet hapen prape
 
   return (
     <main>
@@ -39,7 +37,7 @@ export default async function Detajet({
       <h1>{udhetim.nisja} – {udhetim.destinacioni}</h1>
       <p>Ora: {udhetim.ora}</p>
       <p>Vendtakimi: {udhetim.vendtakimi}</p>
-      <GjendjaLive id={id} />
+      <GjendjaLive id={id} fillimi={gjendja} />
       <RuajTePreferuar id={id} fillimisht={ruajtur} simuloGabim={gabim === "1"} />
       <Vendtakimi />
     </main>

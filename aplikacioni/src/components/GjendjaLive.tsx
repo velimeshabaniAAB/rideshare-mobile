@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type Kerkese = { id: number; emri: string; statusi: "ne_pritje" | "pranuar" | "refuzuar" };
 type Gjendja = { vende: number; roli: "shofer" | "udhetar" | "mysafir"; kerkesat: Kerkese[] };
 
-export default function GjendjaLive({ id }: { id: string }) {
-  const [gjendja, setGjendja] = useState<Gjendja | null>(null);
+// "fillimi" vjen nga serveri: pamja e pare ka menjehere lartesine perfundimtare (pa CLS).
+export default function GjendjaLive({ id, fillimi = null }: { id: string; fillimi?: Gjendja | null }) {
+  const [gjendja, setGjendja] = useState<Gjendja | null>(fillimi);
   const [rilidhemi, setRilidhemi] = useState(false);
   const [dergohet, setDergohet] = useState(false);
   const [mesazhi, setMesazhi] = useState("");
@@ -115,7 +116,8 @@ export default function GjendjaLive({ id }: { id: string }) {
       )}
 
       <p aria-live="polite">{mesazhi}</p>
-      <p className="shenim">Gjendja u lexua nga serveri {koha && `në ${koha}`}</p>
+      {/* Ora ka rreshtin e vet qe ne fillim: kur shfaqet, asgje nuk zhvendoset (CLS). */}
+      <p className="shenim">Gjendja u lexua nga serveri<br />{koha ? `në ${koha}` : "\u00a0"}</p>
     </section>
   );
 }

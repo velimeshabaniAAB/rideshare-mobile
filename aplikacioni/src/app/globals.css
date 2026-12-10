@@ -52,7 +52,7 @@ body { margin: 0; font-family: system-ui, sans-serif;
   background: #0b1220; color: #edf2fc; }
 * { box-sizing: border-box; }
 a { color: #89ddff; }
-main { max-width: 720px; margin: auto; padding: 24px; }
+main { max-width: 720px; margin: 0 auto; padding: 24px; } /* Java 13: e lidhur ne krye, jo e qendrezuar vertikalisht (pa CLS) */
 .trip-list { display: grid; gap: 16px; }
 .trip-card { border: 1px solid #8090aa; border-radius: 12px; padding: 18px; }
 .action { display: inline-flex; align-items: center; min-height: 44px;
