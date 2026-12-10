@@ -59,3 +59,17 @@ main { max-width: 720px; margin: auto; padding: 24px; }
   margin-top: 12px; padding: 8px 14px; border-radius: 8px;
   background: #3548d4; color: white; }
 .action:disabled { background: #39455b; color: #e4eaf4; cursor: default; }
+/* Java 13: perdorimi ne telefon dhe me tastiere */
+/* Fushat: te pakten 44 px te larta dhe 16 px tekst (iPhone nuk zmadhon faqen). */
+main input, main select, main textarea {
+  display: block; width: 100%; min-height: 44px; margin: 6px 0;
+  padding: 8px 12px; font-size: 16px; color: inherit;
+  background: #111a2e; border: 1px solid #8090aa; border-radius: 8px;
+}
+/* Butonat pa stil (p.sh. "Provo perseri") marrin te njejten madhesi prekjeje. */
+main button { min-height: 44px; font-size: 16px; }
+/* Lidhjet ne tekst: te nenvizuara, jo vetem me ngjyre, dhe me zone prekjeje 44 px. */
+main a:not(.action) { text-decoration: underline; text-underline-offset: 3px;
+  padding-block: 12px; }
+/* Fokusi i tastieres: kontur e verdhe 3 px, e dukshme mbi sfondin e erret. */
+:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
