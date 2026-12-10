@@ -1,30 +1,53 @@
 # RideShare — Java 13
 
 ## Çfarë ndërtova
-Mata listen dhe detajet e udhetimit ne nje ekran telefoni 320 px me Lighthouse (pamja mobile) dhe me tastiere. Problemi i vezhguar: fusha "Shkruaj vendtakimin" ishte vetem 19 px e larte, lidhjet "Kthehu te lista", "Paneli im" dhe "Njoftimet" 20 px, dhe fokusi i tastieres ishte nje vije 1 px e erret (rgb(16,16,16)) mbi sfond te erret, pothuajse e padukshme. Lighthouse e shenoi edhe link-in-text-block: lidhjet ne tekst dalloheshin vetem me ngjyre. E rregullova me nje bllok CSS: fushat dhe butonat te pakten 44 px te larte me tekst 16 px, lidhjet te nenvizuara me zone prekjeje 44 px, dhe fokusi me kontur te verdhe 3 px (:focus-visible). Ndryshova edhe gjuhen e faqes ne lang="sq" dhe titullin ne "RideShare".
+Faqja: detajet e udhetimit, /udhetimi/[id]. Problemi i vezhguar: gjate ngarkimit butonat "Ruaj udhetimin te te preferuarat" dhe "Perdor vendndodhjen time" levizin. Lighthouse mati CLS rreth 0.013 dhe elementi qe levizte ishte i gjithe main ("← Kthehu te lista / Prishtinë – AAB ..."). Gjeta tre shkaqe te te njejtit problem: (1) main ishte i qendrezuar vertikalisht (body flex + margin: auto), prandaj sa here zgjatej faqja, e gjithe permbajtja zhvendosej; (2) komponenti GjendjaLive shfaqte fillimisht vetem "Po lexojme gjendjen…" dhe pastaj e zevendesonte me disa rreshta; (3) ora "ne 3:12:43 PM" shtohej me vone dhe e kalonte rreshtin ne dy rreshta.
+
+Ndryshimi i vetem: stabilizova pamjen e detajeve. main tani eshte i lidhur ne krye (margin: 0 auto), gjendja e pare e kerkeses dhe e vendeve vjen bashke me faqen nga serveri (tri leximet nisen paralelisht me Promise.allSettled, qe faqja te mos ngadalesohet), dhe ora ka rreshtin e vet qe ne fillim. Leximi automatik cdo 5 sekonda dhe pranimi ne server nuk ndryshuan.
+
+Ne nje commit te vecante, para matjeve, rregullova edhe perdorimin ne telefon: fushat dhe butonat te pakten 44 px, lidhjet te nenvizuara dhe fokusi i tastieres me kontur te verdhe 3 px.
+
+Kushtet e matjes (te njejta per te dy variantet): npm run build dhe npm run start, adresa http://localhost:3013/udhetimi/1 (nje kopje lokale me te dhena fiktive, pa Neon), Lighthouse 12 nga linja e komandes, Navigation · Mobile · Performance, throttling DevTools (CPU 4x, rrjet mobile), Chromium pa cache dhe pa hyrje ne llogari. Commit-i para: fcb4b3e. Commit-i pas: 335712f. Raportet: matjet/java13-para-detajet.html dhe matjet/java13-pas-detajet.html.
 
 ## Provat që bëra
 ### Prova 1: Butonat dhe fushat përdoren në telefon pa zmadhim.
-Hapat: Hapa listen dhe detajet e udhetimit ne pamjen e telefonit 320 px (DevTools, Toggle device toolbar) dhe mata lartesine e cdo butoni, lidhjeje dhe fushe.
-Pritshmeria: Cdo element qe preket me gisht eshte te pakten 44 px i larte, asnje buton nuk pritet jashte ekranit dhe fusha nuk e zmadhon faqen kur shkruaj.
-Vezhgimi: Para: fusha 19 px, lidhjet 20 px. Pas: te gjitha 44 px ose me shume (fusha 272x44, "Konfirmo ne telefon" 171x44, "Kthehu te lista" 127x44). Fusha ka tekst 16 px, prandaj telefoni nuk zmadhon. Asnje element nuk del jashte 320 px. Kaloi.
+Hapat: Hapa listen dhe detajet ne pamjen e telefonit 320 px (DevTools, Toggle device toolbar) dhe mata lartesine e cdo butoni, lidhjeje dhe fushe.
+Pritshmeria: Cdo element qe preket me gisht eshte te pakten 44 px i larte dhe fusha nuk e zmadhon faqen kur shkruaj.
+Vezhgimi: Para: fusha "Shkruaj vendtakimin" 19 px, lidhjet "Kthehu te lista", "Paneli im" dhe "Njoftimet" 20 px. Pas: te gjitha 44 px ose me shume. Fusha ka tekst 16 px, prandaj telefoni nuk zmadhon. Lighthouse Accessibility te detajet u rrit nga 96 ne 100 (link-in-text-block u zhduk). Kaloi.
 
 ### Prova 2: Fokusi i tastierës është i dukshëm.
 Hapat: Ne detajet e udhetimit shtypa Tab disa here dhe shikova cdo element te fokusuar.
-Pritshmeria: Elementi i fokusuar ka nje kontur te qarte qe dallohet mbi sfondin e erret.
-Vezhgimi: Para: kontur 1 px rgb(16,16,16), pothuajse e padukshme te lidhjet. Pas: kontur e verdhe 3 px (rgb(255,209,102)) me hapesire 3 px, e dukshme ne lidhje, butona dhe fushe. Kaloi.
+Pritshmeria: Elementi i fokusuar ka nje kontur te qarte mbi sfondin e erret.
+Vezhgimi: Para: kontur 1 px rgb(16,16,16), pothuajse e padukshme te lidhjet. Pas: kontur e verdhe 3 px, e dukshme ne lidhje, butona dhe fushe. Kaloi.
 
 ### Prova 3: Raporti krahason matjen para dhe pas ndryshimit.
-Hapat: Lighthouse, pamja mobile, kategoria Accessibility, ne te njejtat dy faqe para dhe pas ndryshimit.
-Pritshmeria: Rezultati i detajeve rritet dhe gabimi link-in-text-block zhduket; lista nuk perkeqesohet.
-Vezhgimi: Detajet e udhetimit: 96 para, 100 pas (link-in-text-block u zhduk). Lista: 100 para, 100 pas. Elementet nen 44 px: 5 para (3 te detajet, 2 te lista), 0 pas. Kaloi.
+Hapat: Tri auditime Lighthouse para (fcb4b3e) dhe tri pas (335712f) ne /udhetimi/1, me te njejtat kushte; per secilin variant mora medianen.
+
+| Detajet /udhetimi/1 | Matja 1 | Matja 2 | Matja 3 | Mediana |
+|---|---|---|---|---|
+| Para · CLS | 0.013 | 0.013 | 0.014 | 0.013 |
+| Pas · CLS | 0 | 0 | 0 | 0 |
+| Para · LCP | 1.4 s | 1.4 s | 1.4 s | 1.4 s |
+| Pas · LCP | 1.4 s | 1.3 s | 1.4 s | 1.4 s |
+| Para · Performance | 96 | 94 | 96 | 96 |
+| Pas · Performance | 96 | 97 | 97 | 97 |
+
+Kontroll regresioni te lista /: LCP 1.3 s dhe CLS 0 ne te gjitha matjet para dhe pas.
+
+Ndryshimi i metrikes: mediana e CLS te detajet ra nga 0.013 ne 0, kurse LCP mbeti 1.4 s, pra stabilizimi nuk e ngadalesoi faqen. Luhatjet: LCP ndryshoi vetem 0.1 s dhe Performance 94–97 midis matjeve, gje qe vjen nga ngarkesa e kompjuterit gjate auditimit. Nje perpjekje e pare (vetem gjendja nga serveri, me lexime njera pas tjetres) e la CLS ne 0.013 dhe e rriti LCP ne 1.7 s, prandaj e zevendesova me versionin paralel.
+
+Prova e rezervimit pas ndryshimit: krijova udhetimin fiktiv 12 me 1 vend. Udhetari (Incognito) hapi listen dhe detajet dhe dergoi kerkese; shoferi pronar e pranoi dhe rifreskova te dy pamjet. Kerkesa doli "U pranua" dhe vendet 0. Pranimi i perseritur me te njejten ID ktheu 409 dhe vendet mbeten 0. Me nje llogari tjeter kerkesa private nuk u pa. Njoftimi "Shoferi e pranoi kerkesen tende" doli te /njoftimet. Kaloi. Nuk e testova: lista e filtruar, sepse aplikacioni nuk ka filter.
 
 ## Ku gjendet puna
 aplikacioni/src/app/globals.css
+aplikacioni/src/app/udhetimi/[id]/page.tsx
+aplikacioni/src/components/GjendjaLive.tsx
 aplikacioni/src/app/layout.tsx
+matjet/java13-para-detajet.html
+matjet/java13-pas-detajet.html
 
 ## Çfarë mbetet për përmirësim
-Faqja ngarkon dy shkronja Geist qe nuk perdoren (trupi perdor system-ui). Hapi tjeter: t'i heq ato dhe te mas Performance ne versionin e ndertuar (npm run build), jo ne npm run dev.
+Matjet jane lokale me te dhena fiktive. Faqja ngarkon edhe dy shkronja Geist qe nuk perdoren (trupi perdor system-ui). Hapi tjeter: t'i heq ato dhe te mas LCP te lista ne nje telefon real.
 
 ## Ndihma nga AI (Artificial Intelligence – inteligjencë artificiale)
-Perdora Claude per matjet dhe per CSS-in. Provat me tastiere dhe ne pamjen e telefonit i bera vete.
+Perdora Claude si ndihme per matjet dhe per kodin. Proven e rezervimit i bera vete.
