@@ -1,0 +1,27 @@
+# Kontrolli i projektit: testet dhe ndertimi ne cdo push.
+# Nuk publikon ne Vercel dhe nuk perdor databaze ose sekrete.
+name: Kontrolli i projektit
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testet-dhe-ndertimi:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aplikacioni   # package.json eshte ketu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: aplikacioni/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

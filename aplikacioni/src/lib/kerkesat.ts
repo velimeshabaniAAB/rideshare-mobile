@@ -1,6 +1,7 @@
 import "server-only";
 import { getSql } from "./db";
 import { profiliIm } from "./lejet";
+import { idEVlefshme, PERGJIGJET, vendosPranimin } from "./pranimi.mjs";
 
 export type Kerkese = { id: number; emri: string; statusi: "ne_pritje" | "pranuar" | "refuzuar" };
 export type Gjendja = {
@@ -33,15 +34,10 @@ export async function lexoGjendjen(udhetimId: string): Promise<Gjendja | null> {
 // Pergjigjja e serverit per veprimet: kodi HTTP, rezultati dhe mesazhi per perdoruesin.
 export type Pergjigje = { status: number; rezultati: string; mesazhi: string };
 
-// Kontrata e ID-se: numer i plote pozitiv (si numer ose tekst me shifra). Cdo gje tjeter refuzohet.
-export function idEVlefshme(v: unknown): number | null {
-  if (typeof v === "number" && Number.isSafeInteger(v) && v > 0 && v <= 2147483647) return v;
-  if (typeof v === "string" && /^[1-9][0-9]{0,8}$/.test(v)) return Number(v);
-  return null;
-}
+export { idEVlefshme }; // e njejta kontrate qe provojne testet
 
-const HYR: Pergjigje = { status: 401, rezultati: "hyr", mesazhi: "Hyr me GitHub te Paneli im per ta bere kete veprim." };
-const ID_GABIM: Pergjigje = { status: 400, rezultati: "id", mesazhi: "ID e kerkeses nuk eshte e vlefshme. Perdor nje numer te plote pozitiv." };
+const HYR: Pergjigje = PERGJIGJET.hyr;
+const ID_GABIM: Pergjigje = PERGJIGJET.id;
 
 export async function dergoKerkese(udhetimId: string): Promise<Pergjigje> {
   const p = await profiliIm();
@@ -64,12 +60,14 @@ async function arsyeja(kerkesaId: number, meId: string): Promise<Pergjigje> {
   const sql = getSql();
   const r = await sql`SELECT k.statusi, u.shofer_id, u.vende FROM kerkesat k
     JOIN udhetimet u ON u.id = k.udhetim_id WHERE k.id = ${kerkesaId}`;
-  if (r.length === 0) return { status: 404, rezultati: "nuk_u_gjet", mesazhi: "Kerkesa nuk u gjet." };
-  if (r[0].shofer_id !== meId) return { status: 403, rezultati: "ndaluar", mesazhi: "Vetem shoferi i ketij udhetimi mund t'i pergjigjet kerkeses." };
-  if (r[0].statusi === "pranuar") return { status: 409, rezultati: "tashme", mesazhi: "Kerkesa eshte pranuar tashme. Vendet nuk ndryshuan." };
-  if (r[0].statusi === "refuzuar") return { status: 409, rezultati: "refuzuar", mesazhi: "Kerkesa eshte refuzuar dhe nuk mund te ndryshohet." };
-  if (r[0].vende <= 0) return { status: 409, rezultati: "plot", mesazhi: "Nuk ka me vende te lira. Kerkesa mbetet ne pritje." };
-  return { status: 409, rezultati: "jo", mesazhi: "Veprimi nuk u ruajt. Rilexo gjendjen dhe provo perseri." };
+  // Te njejtat rregulla si ne testet (src/lib/pranimi.mjs).
+  const p = vendosPranimin({
+    perdoruesiId: meId, kerkesaId,
+    kerkesa: r[0] ? { statusi: r[0].statusi } : null,
+    udhetimi: r[0] ? { shoferId: r[0].shofer_id, vende: r[0].vende } : null,
+  });
+  // Ketu pranimi atomik nuk ndryshoi asnje rresht, pra "pranuar" s'eshte sukses.
+  return p.status === 200 ? { status: 409, rezultati: "jo", mesazhi: "Veprimi nuk u ruajt. Rilexo gjendjen dhe provo perseri." } : p;
 }
 
 export async function pranoKerkesen(kerkesaIdHyrje: unknown): Promise<Pergjigje> {
